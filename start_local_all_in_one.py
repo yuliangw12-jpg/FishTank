@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import multiprocessing
 import os
 import signal
 import sys
@@ -189,7 +190,37 @@ async def _serve_all(
             await asyncio.gather(*tasks, return_exceptions=True)
 
 
+def _configure_stdio_utf8() -> None:
+    """Prevent UnicodeEncodeError when printing Chinese/emoji on Windows GBK consoles."""
+    for stream in (sys.stdout, sys.stderr):
+        reconf = getattr(stream, "reconfigure", None)
+        if callable(reconf):
+            try:
+                reconf(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+def _resolve_project_root() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(getattr(sys, "_MEIPASS")).resolve()
+    return Path(__file__).resolve().parent
+
+
 def main() -> None:
+    multiprocessing.freeze_support()
+    _configure_stdio_utf8()
+
+    # Allow frozen standalone binaries to act as the CyberPond stdio MCP server directly.
+    if "--mcp" in sys.argv[1:]:
+        project_root = _resolve_project_root()
+        if str(project_root) not in sys.path:
+            sys.path.insert(0, str(project_root))
+        from connectors.cyberpond_mcp_server import main as mcp_main
+
+        mcp_main()
+        return
+
     parser = argparse.ArgumentParser(description="Launch 鱼缸 (FishTank) local server + gateway + UI")
     parser.add_argument("--server-host", default="127.0.0.1", help="Local relay bind host")
     parser.add_argument("--server-port", type=int, default=8765, help="Local relay port")
@@ -211,12 +242,14 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    project_root = Path(__file__).resolve().parent
+    project_root = _resolve_project_root()
     os.chdir(project_root)
     if str(project_root) not in sys.path:
         sys.path.insert(0, str(project_root))
 
     open_browser = not args.no_browser and os.environ.get("CYBERPOND_NO_BROWSER") != "1"
+    if open_browser and os.name == "nt":
+        print("[鱼缸 FishTank] 正在启动本地引擎并自动打开浏览器，关闭此窗口即可退出鱼缸。")
     resolved_remote_ws = (
         (args.remote_server_ws or "").strip()
         or os.environ.get("CYBERPOND_REMOTE_WS", "").strip()

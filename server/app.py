@@ -10,6 +10,7 @@ import logging
 import os
 import re
 import secrets
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -146,6 +147,12 @@ def _sanitize_avatar_url(raw_url: str | None) -> str:
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
         raise HTTPException(status_code=400, detail="头像链接必须是有效的 http/https 地址")
     return cleaned[:500]
+
+
+def _server_resource_dir() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(getattr(sys, "_MEIPASS")).resolve() / "server"
+    return Path(__file__).resolve().parent
 
 
 def create_app(
@@ -348,14 +355,14 @@ def create_app(
 
     @application.get("/feedback")
     async def feedback_public_page() -> Any:
-        feedback_html = Path(__file__).resolve().parent / "feedback_ui.html"
+        feedback_html = _server_resource_dir() / "feedback_ui.html"
         if feedback_html.is_file():
             return HTMLResponse(feedback_html.read_text(encoding="utf-8"))
         return HTMLResponse("<h1>Feedback UI missing</h1>", status_code=404)
 
     @application.get("/assets/sponsor_wechat.jpg")
     async def sponsor_wechat_asset() -> Any:
-        asset_path = Path(__file__).resolve().parent / "sponsor_wechat.jpg"
+        asset_path = _server_resource_dir() / "sponsor_wechat.jpg"
         if not asset_path.is_file():
             raise HTTPException(status_code=404, detail="赞赏码图片不存在")
         return FileResponse(asset_path, media_type="image/jpeg")
@@ -857,7 +864,7 @@ def create_app(
 
     @application.get("/admin")
     async def admin_dashboard_page() -> Any:
-        admin_html = Path(__file__).resolve().parent / "admin_ui.html"
+        admin_html = _server_resource_dir() / "admin_ui.html"
         if admin_html.is_file():
             return FileResponse(admin_html)
         return HTMLResponse("<h1>Admin UI missing</h1>", status_code=404)

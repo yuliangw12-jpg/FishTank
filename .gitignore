@@ -20,6 +20,10 @@ admin_token.txt
 
 # Native macOS app & Steam Electron build artifacts
 macos_app/dist/
+build_release/
+dist/
+build/
+*.spec
 *.app/
 node_modules/
 steam_desktop/dist/

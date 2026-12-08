@@ -10,6 +10,7 @@ import mimetypes
 import os
 import re
 import secrets
+import sys
 import time
 
 mimetypes.add_type("image/webp", ".webp")
@@ -80,8 +81,20 @@ def _chmod_private(path: Path) -> None:
             pass
 
 
+def _project_resource_root() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(getattr(sys, "_MEIPASS")).resolve()
+    return Path(__file__).resolve().parent.parent
+
+
+def _client_resource_dir() -> Path:
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        return Path(getattr(sys, "_MEIPASS")).resolve() / "client"
+    return Path(__file__).resolve().parent
+
+
 def _read_bundled_cloud_endpoint() -> str:
-    cfg_file = Path(__file__).resolve().parent / "cloud_endpoint.json"
+    cfg_file = _client_resource_dir() / "cloud_endpoint.json"
     if not cfg_file.is_file():
         return ""
     try:
@@ -1728,11 +1741,11 @@ class PondBridgeRuntime:
 
 
 def _resolve_ui_dir() -> Path:
-    return Path(__file__).resolve().parent / "ui"
+    return _client_resource_dir() / "ui"
 
 
 def _resolve_connectors_dir() -> Path:
-    return Path(__file__).resolve().parent.parent / "connectors"
+    return _project_resource_root() / "connectors"
 
 
 async def _read_json_dict(request: Request) -> dict[str, Any]:

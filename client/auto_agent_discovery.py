@@ -1480,9 +1480,10 @@ def install_mcp_host_config(
 
     cfg_path.parent.mkdir(parents=True, exist_ok=True)
     backup_path = _backup_file(cfg_path)
+    mcp_args = ["--mcp"] if getattr(sys, "frozen", False) else [mcp_script]
     servers["cyberpond"] = {
         "command": sys.executable,
-        "args": [mcp_script],
+        "args": mcp_args,
         "env": {
             "CYBERPOND_BRIDGE_URL": bridge_url.rstrip("/"),
             "PYTHONUTF8": "1",

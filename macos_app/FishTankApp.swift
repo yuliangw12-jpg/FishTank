@@ -25,6 +25,32 @@ struct PythonCommand: Equatable {
     let executable: URL
     let arguments: [String]
     let displayName: String
+    var isBundled: Bool = false
+}
+
+enum BundledEngineResolver {
+    static let engineRelativeDir = "Contents/Resources/engine"
+    static let engineBinaryName = "FishTankEngine"
+
+    static func resolveBundledEngine(
+        bundleURL: URL = Bundle.main.bundleURL,
+        fileManager: FileManager = .default
+    ) -> (workingDir: URL, runner: PythonCommand)? {
+        let engineDir = bundleURL.appendingPathComponent(engineRelativeDir, isDirectory: true)
+        let engineBin = engineDir.appendingPathComponent(engineBinaryName, isDirectory: false)
+        guard fileManager.isExecutableFile(atPath: engineBin.path) else {
+            return nil
+        }
+        return (
+            workingDir: engineDir,
+            runner: PythonCommand(
+                executable: engineBin,
+                arguments: ["--no-browser"],
+                displayName: "Built-in \(engineBinaryName)",
+                isBundled: true
+            )
+        )
+    }
 }
 
 enum ProjectRootResolver {
@@ -211,6 +237,14 @@ enum SelfTestRunner {
         }
 
         // 4. Exercise live resolution against current bundle/environment.
+        if let bundled = BundledEngineResolver.resolveBundledEngine() {
+            guard bundled.runner.isBundled,
+                  FileManager.default.isExecutableFile(atPath: bundled.runner.executable.path)
+            else {
+                fputs("SELF_TEST_FAILED: bundled engine resolver returned invalid executable\n", stderr)
+                return false
+            }
+        }
         let resolvedRoot = ProjectRootResolver.resolveProjectRoot()
         if let root = resolvedRoot {
             _ = PythonRunnerResolver.candidateRunners(projectRoot: root)
@@ -907,29 +941,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
             return
         }
 
-        // 2. Discover project root containing start_local_all_in_one.py.
-        guard let projectRoot = ProjectRootResolver.resolveProjectRoot() else {
-            let searched = ProjectRootResolver.candidateDirectories().map(\.path).joined(separator: "\n")
-            FishTankLogStore.appendLine("[FishTankApp] Unable to locate start_local_all_in_one.py. Checked:\n\(searched)")
-            showStartupError(
-                headline: "未找到鱼缸项目目录",
-                detail: "未能在常见位置找到包含 start_local_all_in_one.py 的目录。可将 鱼缸.app 放入项目根目录，或设置环境变量 FISHTANK_PROJECT_ROOT。",
-                projectRoot: "未找到（已搜索桌面与默认路径）",
-                runnerDescription: "未启动"
-            )
-            return
-        }
+        // 2. Prefer bundled standalone FishTankEngine inside 鱼缸.app/Contents/Resources/engine/,
+        //    falling back to external source directory + Python/uv for developer builds.
+        let projectRoot: URL
+        let runner: PythonCommand
+        if let bundled = BundledEngineResolver.resolveBundledEngine() {
+            projectRoot = bundled.workingDir
+            runner = bundled.runner
+        } else {
+            guard let resolvedRoot = ProjectRootResolver.resolveProjectRoot() else {
+                let searched = ProjectRootResolver.candidateDirectories().map(\.path).joined(separator: "\n")
+                FishTankLogStore.appendLine("[FishTankApp] Unable to locate start_local_all_in_one.py. Checked:\n\(searched)")
+                showStartupError(
+                    headline: "未找到鱼缸项目目录",
+                    detail: "未能在常见位置找到包含 start_local_all_in_one.py 的目录。请使用 Releases 中的独立版 鱼缸.app，或将 鱼缸.app 放入项目根目录。",
+                    projectRoot: "未找到（已搜索内置引擎与常见路径）",
+                    runnerDescription: "未启动"
+                )
+                return
+            }
 
-        // 3. Pick Python runner (.venv/bin/python -> ~/.local/bin/uv -> /usr/bin/python3).
-        guard let runner = PythonRunnerResolver.resolveRunner(projectRoot: projectRoot) else {
-            FishTankLogStore.appendLine("[FishTankApp] No Python executable found for projectRoot=\(projectRoot.path)")
-            showStartupError(
-                headline: "未找到可用的 Python 运行环境",
-                detail: "已定位项目目录，但未找到 .venv/bin/python、~/.local/bin/uv 或 /usr/bin/python3。请先安装 uv 或初始化虚拟环境。",
-                projectRoot: projectRoot.path,
-                runnerDescription: "未找到可执行 Python"
-            )
-            return
+            guard let resolvedRunner = PythonRunnerResolver.resolveRunner(projectRoot: resolvedRoot) else {
+                FishTankLogStore.appendLine("[FishTankApp] No Python executable found for projectRoot=\(resolvedRoot.path)")
+                showStartupError(
+                    headline: "未找到可用的 Python 运行环境",
+                    detail: "已定位项目目录，但未找到 .venv/bin/python、~/.local/bin/uv 或 /usr/bin/python3。请先安装 uv 或下载独立版 鱼缸.app。",
+                    projectRoot: resolvedRoot.path,
+                    runnerDescription: "未找到可执行 Python"
+                )
+                return
+            }
+            projectRoot = resolvedRoot
+            runner = resolvedRunner
         }
 
         // 4. Spawn background process silently (no terminal window) if not already running from an earlier attempt.
@@ -1029,7 +1072,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, WKNa
         env["PATH"] = "\(homeBin):/opt/homebrew/bin:/usr/local/bin:\(basePath)"
         env["PYTHONUNBUFFERED"] = "1"
         env["CYBERPOND_NO_BROWSER"] = "1"
-        env["PYTHONPATH"] = projectRoot.path
+        if !runner.isBundled {
+            env["PYTHONPATH"] = projectRoot.path
+        } else {
+            env.removeValue(forKey: "PYTHONPATH")
+            env.removeValue(forKey: "PYTHONHOME")
+        }
         process.environment = env
 
         // Keep an open stdin Pipe in the parent so the OS delivers EOF if the app is force-killed.

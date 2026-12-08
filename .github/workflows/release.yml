@@ -1,0 +1,163 @@
+name: Build & Publish Cross-Platform Releases
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: Build macOS Standalone App (Apple Silicon)
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Build & smoke-test standalone macOS FishTankEngine
+        run: uv run --with pyinstaller python scripts/build_release_engine.py --target macos --smoke-test
+
+      - name: Build & sign self-contained 鱼缸.app
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          VERSION_NUM="${TAG_INPUT#v}"
+          if [[ ! "$VERSION_NUM" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            VERSION_NUM="1.0.0"
+          fi
+          chmod +x macos_app/build_macos_app.sh
+          bash macos_app/build_macos_app.sh --standalone --version "$VERSION_NUM"
+
+      - name: Package FishTank-macOS-arm64.zip
+        run: |
+          mkdir -p release_stage/FishTank-macOS-arm64 release_artifacts
+          ditto macos_app/dist/鱼缸.app release_stage/FishTank-macOS-arm64/鱼缸.app
+          cat > release_stage/FishTank-macOS-arm64/首次打开说明.txt <<'TXT'
+          ========================================
+            鱼缸 FishTank — macOS 独立免环境版
+          ========================================
+
+          【快速启动】
+          1. 将「鱼缸.app」拖入「应用程序」或桌面，无需安装 Python / uv，直接双击即可运行！
+          2. 由于个人开源项目未购买苹果付费开发者证书公证，首次双击若提示
+             「无法验证开发者」或「已损坏，无法打开」：
+             - 方法一（最快捷）：在「终端」粘贴并回车执行下面一行命令：
+               xattr -cr /Applications/鱼缸.app
+               （如果你放在桌面则改为：xattr -cr ~/Desktop/鱼缸.app）
+             - 方法二：右键点击「鱼缸.app」-> 选择「打开」-> 再次点击「打开」。
+          3. 启动后可使用 Cmd+M 一键切换迷你桌面置顶挂件模式。
+
+          【问题反馈 & 开源主页】
+          - GitHub 开源仓库：https://github.com/yuliangw12-jpg/FishTank
+          - 在线反馈与赞赏页：http://47.99.159.75:8765/feedback
+          TXT
+          ditto -c -k --sequesterRsrc --keepParent \
+            release_stage/FishTank-macOS-arm64 \
+            release_artifacts/FishTank-macOS-arm64.zip
+          ls -lh release_artifacts/FishTank-macOS-arm64.zip
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FishTank-macOS-arm64
+          path: release_artifacts/FishTank-macOS-arm64.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: Build Windows Standalone Bundle (x64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv and Python 3.12
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: uv sync --frozen
+
+      - name: Build, smoke-test & zip Windows FishTank.exe
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_artifacts | Out-Null
+          uv run --with pyinstaller python scripts/build_release_engine.py `
+            --target windows `
+            --smoke-test `
+            --zip-windows release_artifacts/FishTank-Windows-x64.zip
+          Get-ChildItem release_artifacts
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FishTank-Windows-x64
+          path: release_artifacts/FishTank-Windows-x64.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: downloaded_artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd downloaded_artifacts
+          sha256sum FishTank-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: "🐠 鱼缸 FishTank ${{ github.event.inputs.tag || github.ref_name }}（Mac / Windows 免配置一键版）"
+          generate_release_notes: true
+          files: |
+            downloaded_artifacts/FishTank-macOS-arm64.zip
+            downloaded_artifacts/FishTank-Windows-x64.zip
+            downloaded_artifacts/SHA256SUMS.txt
+          body: |
+            ## ⬇️ 免安装 Python，下载解压即用
+
+            | 平台 | 下载文件 | 使用方式 |
+            |---|---|---|
+            | **macOS（Apple Silicon M1–M4）** | `FishTank-macOS-arm64.zip` | 解压后双击 `鱼缸.app` 即可启动原生桌面客户端（已内置独立运行引擎） |
+            | **Windows（64 位）** | `FishTank-Windows-x64.zip` | 解压整个文件夹后双击 `FishTank.exe`，自动启动引擎并打开鱼缸网页界面 |
+
+            ### ⚠️ 首次打开安全提示说明（因个人开源未购买商业签名证书）
+            - **macOS**：首次双击若提示「无法验证开发者」或「已损坏」，在终端执行一行命令解除下载隔离即可：
+              ```bash
+              xattr -cr ~/Downloads/FishTank-macOS-arm64/鱼缸.app
+              ```
+              （拖入「应用程序」后路径改为 `/Applications/鱼缸.app`）
+            - **Windows**：若 SmartScreen 弹出“Windows 已保护你的电脑”，点击 **「更多信息」→「仍要运行」** 即可。
+
+            ---
+
+            ### 💌 反馈建议 & ☕ 赞赏服务器
+            - 遇到 Bug 或想提新玩法，欢迎直接在客户端顶部 **`💌 反馈与赞赏`** 留言，或访问在线反馈页：http://47.99.159.75:8765/feedback
+            - 本项目完全开源免费，所有赞赏将 **100% 用于支付云端公共鱼缸服务器与带宽费用**。
