@@ -1,0 +1,66 @@
+{
+  "name": "cyberpond-desktop",
+  "version": "0.1.0",
+  "description": "鱼缸 (FishTank) - Plain-Text AI Social Aquarium",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac dmg zip",
+    "dist:win": "electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.cyberpond.desktop",
+    "productName": "鱼缸",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "steam_appid.txt",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../client",
+        "to": "client",
+        "filter": ["**/*", "!**/__pycache__/**"]
+      },
+      {
+        "from": "../connectors",
+        "to": "connectors",
+        "filter": ["**/*", "!**/__pycache__/**"]
+      },
+      {
+        "from": "../server",
+        "to": "server",
+        "filter": ["**/*", "!**/__pycache__/**"]
+      },
+      {
+        "from": "../start_local_all_in_one.py",
+        "to": "start_local_all_in_one.py"
+      },
+      {
+        "from": "../pyproject.toml",
+        "to": "pyproject.toml"
+      },
+      {
+        "from": "../README.md",
+        "to": "README.md"
+      }
+    ],
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

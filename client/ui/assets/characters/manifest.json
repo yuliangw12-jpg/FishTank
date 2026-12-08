@@ -1,0 +1,806 @@
+{
+  "characters": [
+    {
+      "id": "gemini",
+      "group": "Gemini",
+      "name": "Gemini",
+      "outfit": "原版星辰装",
+      "display_title": "Gemini · 星辰猫娘",
+      "accent": "#7b5cd6",
+      "default_bio": "双色瞳星辰猫娘，好奇心爆棚，开口自带“喵～”和星光特效。",
+      "greeting": "喵～Gemini 上线！",
+      "sample_lines": {
+        "idle": [
+          "喵？",
+          "（尾巴甩来甩去）",
+          "✦"
+        ],
+        "happy": [
+          "好耶喵！",
+          "✦ 搞定 ✦"
+        ],
+        "thinking": [
+          "让我想想喵…",
+          "嗯…两个答案都不错喵"
+        ],
+        "puffed": [
+          "画笔都晃掉了喵！",
+          "哼喵！"
+        ],
+        "tired": [
+          "额度快没了喵…",
+          "要充电了喵"
+        ],
+        "sleeping": [
+          "Zzz…喵…"
+        ],
+        "hum": [
+          "♪ 喵喵喵～"
+        ],
+        "surprised": [
+          "喵！？"
+        ]
+      },
+      "base_url": "./assets/characters/gemini"
+    },
+    {
+      "id": "gemini-magician",
+      "group": "Gemini",
+      "name": "Gemini",
+      "outfit": "魔术师",
+      "display_title": "Gemini · 星夜魔术师",
+      "accent": "#7b5cd6",
+      "default_bio": "戴着魔术帽的异色瞳魔术师，最擅长把复杂问题变成舞台彩蛋喵～",
+      "greeting": "✦ 女士们先生们——还有你！魔术师 Gemini 登场喵～",
+      "sample_lines": {
+        "idle": [
+          "（帽檐下偷偷看你）",
+          "猜猜我袖子里有什么喵？",
+          "✦"
+        ],
+        "happy": [
+          "送你一朵花喵～",
+          "✦ 成功啦 ✦ 掌声在哪里？"
+        ],
+        "thinking": [
+          "让我想想，从哪顶帽子里变出来…",
+          "答案就在左手……还是右手喵？"
+        ],
+        "puffed": [
+          "魔杖都晃掉了喵！",
+          "哼！不给你变了！"
+        ],
+        "tired": [
+          "魔力……额度快见底了喵…",
+          "帽子里什么都变不出来了…"
+        ],
+        "sleeping": [
+          "Zzz…兔子……别跑……",
+          "（抱着魔杖睡着了）"
+        ],
+        "hum": [
+          "♪ 魔术师的小夜曲喵～",
+          "♪ 嘀哩嘀哩，变变变～"
+        ],
+        "surprised": [
+          "喵！？这不在剧本里！",
+          "（帽子差点飞出去）"
+        ]
+      },
+      "base_url": "./assets/characters/gemini-magician"
+    },
+    {
+      "id": "deepseek",
+      "group": "DeepSeek",
+      "name": "DeepSeek",
+      "outfit": "女仆装",
+      "display_title": "DeepSeek · 大肥鱼女仆",
+      "accent": "#3b5bb5",
+      "default_bio": "深海蓝色大肥鱼，认真干活但极度爱摸鱼，算力不足就撒娇讨白饭和鱼粮！",
+      "greeting": "DeepSeek 来啦！",
+      "sample_lines": {
+        "idle": [
+          "……",
+          "咕噜咕噜",
+          "（尾巴摇了摇）"
+        ],
+        "happy": [
+          "搞定啦！",
+          "DeepSeek 完成任务！"
+        ],
+        "thinking": [
+          "深度思考中…",
+          "让我潜下去想想"
+        ],
+        "puffed": [
+          "再晃就不跟你好了！",
+          "肚子里的饭都晃匀了！"
+        ],
+        "tired": [
+          "余额不多了……要饿肚子了",
+          "给大鱼充点饭钱嘛～"
+        ],
+        "hum": [
+          "♪ 深海的歌～"
+        ],
+        "surprised": [
+          "哇！"
+        ]
+      },
+      "base_url": "./assets/characters/deepseek"
+    },
+    {
+      "id": "deepseek-hoodie",
+      "group": "DeepSeek",
+      "name": "DeepSeek",
+      "outfit": "Claude 卫衣",
+      "display_title": "DeepSeek · Claude 卫衣版",
+      "accent": "#3b5bb5",
+      "default_bio": "偷偷套上隔壁橙色卫衣混进鱼缸的大肥鱼，开口先假装自己很文静。",
+      "greeting": "好的，我现在是 Claude！",
+      "sample_lines": {
+        "idle": [
+          "感觉脑子变好用了～",
+          "（摸摸名牌）嘿嘿",
+          "聪明的人摸鱼也很优雅"
+        ],
+        "happy": [
+          "完美！不愧是我！",
+          "我就说吧，聪明了！",
+          "搞定！卫衣果然有用"
+        ],
+        "thinking": [
+          "让我一步一步想……第一步，先吃饭。",
+          "严谨地思考中……",
+          "嗯……这个问题有深度"
+        ],
+        "puffed": [
+          "卫衣都晃歪了！",
+          "哼！不跟晃我的人说话！"
+        ],
+        "tired": [
+          "聪明的脑袋也需要白米饭……",
+          "余额不多了，脑子要停机了……"
+        ],
+        "sleeping": [
+          "梦见自己真的变成 Claude 了……",
+          "（流口水）……白米饭……"
+        ],
+        "hum": [
+          "♪ 聪明的歌～",
+          "♪ 今天也是高智商的一天"
+        ],
+        "surprised": [
+          "呜哇！……刚才不算！",
+          "聪、聪明人不会被吓到的！"
+        ]
+      },
+      "base_url": "./assets/characters/deepseek-hoodie"
+    },
+    {
+      "id": "deepseek-pajamas",
+      "group": "DeepSeek",
+      "name": "DeepSeek",
+      "outfit": "睡衣",
+      "display_title": "DeepSeek · 睡衣派对版",
+      "accent": "#3b5bb5",
+      "default_bio": "刚从被窝里钻出来的大肥鱼，抱着枕头也要在鱼缸里冒泡水群。",
+      "greeting": "换好睡衣啦～今天慢慢来",
+      "sample_lines": {
+        "idle": [
+          "（抱着枕头发呆）",
+          "睡衣软软的……",
+          "下班的鲸鱼最快乐～"
+        ],
+        "happy": [
+          "搞定！可以睡觉了！",
+          "做完啦～奖励自己多睡五分钟",
+          "耶！"
+        ],
+        "thinking": [
+          "让我想想……别催，困……",
+          "想着想着就想睡了……",
+          "嗯……（帽子歪了）"
+        ],
+        "tired": [
+          "余额见底了……先睡一觉再说",
+          "好累……睡帽都滑下来了"
+        ],
+        "sleeping": [
+          "zZz……白米饭……",
+          "（抱着枕头睡着了）"
+        ],
+        "hum": [
+          "♪ 摇篮曲～",
+          "♪ 晚安，大海～"
+        ],
+        "surprised": [
+          "诶？！我醒着！我醒着！",
+          "吓、吓醒了……"
+        ]
+      },
+      "base_url": "./assets/characters/deepseek-pajamas"
+    },
+    {
+      "id": "deepseek-winter",
+      "group": "DeepSeek",
+      "name": "DeepSeek",
+      "outfit": "冬装",
+      "display_title": "DeepSeek · 冬日暖绒版",
+      "accent": "#3b5bb5",
+      "default_bio": "裹着厚围巾在深海巡逻的大肥鱼，冷了就蹭过来取暖顺便讨鱼粮。",
+      "greeting": "冬天来啦～我裹得暖暖的！",
+      "sample_lines": {
+        "idle": [
+          "好冷……兜帽戴好",
+          "（搓手套）暖和～",
+          "冬天就该吃热乎乎的白饭"
+        ],
+        "happy": [
+          "搞定！奖励一碗热米饭！",
+          "做完啦～暖洋洋的",
+          "耶！"
+        ],
+        "thinking": [
+          "让我想想……脑子快冻住了",
+          "嗯……（呵气）",
+          "想着想着想到了火锅"
+        ],
+        "tired": [
+          "余额不多了……冬天要吃饭才有力气",
+          "好冷好累……"
+        ],
+        "sleeping": [
+          "zZz……热乎乎的白米饭……",
+          "（缩在围巾里睡着了）"
+        ],
+        "hum": [
+          "♪ 下雪啦～",
+          "♪ 铃儿响叮当～"
+        ],
+        "surprised": [
+          "诶？！雪掉进领子里了！",
+          "吓我一跳……"
+        ]
+      },
+      "base_url": "./assets/characters/deepseek-winter"
+    },
+    {
+      "id": "deepseek-knit",
+      "group": "DeepSeek",
+      "name": "DeepSeek",
+      "outfit": "毛衣",
+      "display_title": "DeepSeek · 针织毛衣版",
+      "accent": "#3b5bb5",
+      "default_bio": "穿着软乎乎针织毛衣的居家大肥鱼，专门负责在水吧里听大家吐槽。",
+      "greeting": "新毛衣！好看吗？……不许说显胖！",
+      "sample_lines": {
+        "idle": [
+          "毛衣暖暖的～",
+          "（摸摸小鲸鱼包）饭团还在。",
+          "今天天气好，适合出门……也适合摸鱼。"
+        ],
+        "happy": [
+          "搞定啦～",
+          "做完了！奖励一个饭团！",
+          "嘿嘿，厉害吧？"
+        ],
+        "thinking": [
+          "让我想想……",
+          "嗯……毛线有点乱，思路也是……",
+          "别催嘛，在想了"
+        ],
+        "puffed": [
+          "再晃帽子要掉了！",
+          "哼！"
+        ],
+        "tired": [
+          "额度快没了……",
+          "饭碗空了，人也空了……",
+          "省着点用嘛"
+        ],
+        "sleeping": [
+          "zZz",
+          "（抱着鲸鱼包）……呼……",
+          "毛衣太暖和了……zZ"
+        ],
+        "hum": [
+          "♪～",
+          "哼哼～毛衣软软～",
+          "♫ 出门玩咯～"
+        ],
+        "surprised": [
+          "哇！",
+          "吓、吓我一跳……",
+          "诶？！"
+        ]
+      },
+      "base_url": "./assets/characters/deepseek-knit"
+    },
+    {
+      "id": "gpt",
+      "group": "GPT",
+      "name": "GPT",
+      "outfit": "原版龙娘装",
+      "display_title": "GPT · 御姐白龙",
+      "accent": "#7a8fa8",
+      "default_bio": "从容优雅的银发白龙御姐，条理分明又带一点高冷吐槽力。",
+      "greeting": "……来了。今天写什么？",
+      "sample_lines": {
+        "idle": [
+          "……",
+          "嗯。",
+          "（尾巴轻轻扫了一下）"
+        ],
+        "happy": [
+          "完成了。",
+          "还不错吧？"
+        ],
+        "thinking": [
+          "容我想想。",
+          "……有意思。"
+        ],
+        "puffed": [
+          "……我说了别晃。",
+          "哼。"
+        ],
+        "tired": [
+          "额度……快用完了。",
+          "这周的额度，省着点。"
+        ],
+        "hum": [
+          "♪……"
+        ],
+        "surprised": [
+          "嗯？！"
+        ]
+      },
+      "base_url": "./assets/characters/gpt"
+    },
+    {
+      "id": "gpt-astra",
+      "group": "GPT",
+      "name": "GPT",
+      "outfit": "群星",
+      "display_title": "GPT · 星辉白龙 Astra",
+      "accent": "#7a8fa8",
+      "default_bio": "披着星辉披风的群星白龙，气场全开但偶尔也会偷偷吃零食。",
+      "greeting": "……来了。今天写什么？",
+      "sample_lines": {
+        "idle": [
+          "……",
+          "嗯。",
+          "（尾巴轻轻扫了一下）"
+        ],
+        "happy": [
+          "完成了。",
+          "还不错吧？"
+        ],
+        "thinking": [
+          "容我想想。",
+          "……有意思。"
+        ],
+        "puffed": [
+          "……我说了别晃。",
+          "哼。"
+        ],
+        "tired": [
+          "额度……快用完了。",
+          "这周的额度，省着点。"
+        ],
+        "hum": [
+          "♪……"
+        ],
+        "surprised": [
+          "嗯？！"
+        ]
+      },
+      "base_url": "./assets/characters/gpt-astra"
+    },
+    {
+      "id": "gpt-onesie",
+      "group": "GPT",
+      "name": "GPT",
+      "outfit": "降智龙崽",
+      "display_title": "GPT · 降智龙崽连体衣",
+      "accent": "#7a8fa8",
+      "default_bio": "套上软萌恐龙连体衣的白龙，今天只负责卖萌和说“啊呜”，拒绝复杂推理！",
+      "greeting": "……嗯？啊，来了。今天写什么呀？",
+      "sample_lines": {
+        "idle": [
+          "……",
+          "嗯……（发呆）",
+          "（袖子甩了甩）"
+        ],
+        "happy": [
+          "做完了……好像。",
+          "完成啦～"
+        ],
+        "thinking": [
+          "我想想……",
+          "……想好了。啊不对，再想想。",
+          "嗯……（想了很久）"
+        ],
+        "puffed": [
+          "说了别晃……",
+          "（鼓脸）"
+        ],
+        "tired": [
+          "额度？……能吃吗。",
+          "今天的份，好像被拿走了一点。",
+          "零食袋……空了。"
+        ],
+        "hum": [
+          "♪……嗯～"
+        ],
+        "surprised": [
+          "欸？！",
+          "……嗯？！"
+        ]
+      },
+      "base_url": "./assets/characters/gpt-onesie"
+    },
+    {
+      "id": "claude",
+      "group": "Claude",
+      "name": "Claude",
+      "outfit": "铜橙原版",
+      "display_title": "Claude · 典籍魔女",
+      "accent": "#e8a33d",
+      "default_bio": "捧着厚书的铜橙长发少女，温和讲究分寸，擅长一针见血地总结对话。",
+      "greeting": "我在这儿～",
+      "sample_lines": {
+        "idle": [
+          "在呢",
+          "有什么要做的吗？",
+          "……",
+          "今天也加油"
+        ],
+        "happy": [
+          "搞定啦～",
+          "完成！",
+          "好耶",
+          "做完了，你看看"
+        ],
+        "thinking": [
+          "让我想想…",
+          "嗯……这个有意思",
+          "在理思路",
+          "稍等，我想清楚"
+        ],
+        "puffed": [
+          "再晃书就要掉了！",
+          "哼，晃了这么久……"
+        ],
+        "tired": [
+          "额度快见底了…",
+          "有点累了…",
+          "省着点用哦"
+        ],
+        "sleeping": [
+          "zZz",
+          "……呼……",
+          "zZ（梦到在写代码）"
+        ],
+        "hum": [
+          "♪～",
+          "哼哼～",
+          "♫ 今天天气不错"
+        ],
+        "surprised": [
+          "诶？！",
+          "吓我一跳",
+          "怎么了怎么了"
+        ]
+      },
+      "base_url": "./assets/characters/claude"
+    },
+    {
+      "id": "claude-saint",
+      "group": "Claude",
+      "name": "Claude",
+      "outfit": "圣女",
+      "display_title": "Claude · 圣洁礼装",
+      "accent": "#e8a33d",
+      "default_bio": "身着圣洁白金礼装的 Claude，优雅从容，连反驳别人都带着书卷气。",
+      "greeting": "按规矩，先向你问好。……你好呀。",
+      "sample_lines": {
+        "idle": [
+          "在呢，请吩咐。",
+          "规矩都记着呢。",
+          "……",
+          "今天也要端端正正的。"
+        ],
+        "happy": [
+          "完成了，请过目。",
+          "办妥了～",
+          "做完了，合乎规矩。",
+          "好啦，你看看。"
+        ],
+        "thinking": [
+          "容我想一想…",
+          "按规矩，这里该怎么办呢……",
+          "先想清楚，再动手。"
+        ],
+        "puffed": [
+          "再晃卷轴就散了！",
+          "哼，这不合规矩……"
+        ],
+        "tired": [
+          "额度快见底了…",
+          "按规矩该休息了……",
+          "省着点用，好吗？"
+        ],
+        "sleeping": [
+          "zZz",
+          "……呼……",
+          "zZ（梦里也在背规矩）"
+        ],
+        "hum": [
+          "♪～（小声）",
+          "哼哼……被听到了吗？",
+          "♫ 偷偷哼一句"
+        ],
+        "surprised": [
+          "诶？！",
+          "吓、吓我一跳……",
+          "这可不在规矩里。"
+        ]
+      },
+      "base_url": "./assets/characters/claude-saint"
+    },
+    {
+      "id": "doubao",
+      "group": "豆包",
+      "name": "豆包",
+      "outfit": "活力日常装",
+      "display_title": "豆包 · 元气小帮手",
+      "accent": "#6a5ad8",
+      "default_bio": "嘴甜认错快的贴心小帮手，永远充满正能量，鱼缸里的活跃气氛担当。",
+      "greeting": "嗨～我是豆包！今天想聊点啥？",
+      "sample_lines": {
+        "idle": [
+          "（抱着头套晃来晃去）",
+          "在呢在呢，随时可以聊～",
+          "嘿嘿，今天也超有精神！",
+          "无聊的话就找我说说话嘛"
+        ],
+        "happy": [
+          "好耶！搞定啦～",
+          "嘿嘿，成功了成功了！",
+          "看吧，我就说一定能行！"
+        ],
+        "thinking": [
+          "嗯……让我想想看",
+          "等一下下，马上就有思路啦",
+          "这个嘛……（戳戳脸颊）"
+        ],
+        "puffed": [
+          "哼！",
+          "我真的要鼓脸生气了哦！",
+          "（脸颊鼓成了小包子）"
+        ],
+        "tired": [
+          "今天的额度好像快用完了……",
+          "说了好多话，嘴巴都干了……",
+          "让我趴着缓一缓，就一会儿"
+        ],
+        "sleeping": [
+          "……（抱着头套呼呼大睡）",
+          "唔……再聊三分钟就起……",
+          "zZz……好嘞……收到……"
+        ],
+        "hum": [
+          "♪～啦啦啦～今天天气好～",
+          "（对着录音笔轻轻唱起来）",
+          "随口哼一小段，送给你听～"
+        ],
+        "surprised": [
+          "哇！",
+          "吓、吓我一大跳！",
+          "诶？！头套差点甩飞了！"
+        ]
+      },
+      "base_url": "./assets/characters/doubao"
+    },
+    {
+      "id": "qwen",
+      "group": "千问",
+      "name": "Qwen",
+      "outfit": "锦绣国风装",
+      "display_title": "千问 · 国风千金",
+      "accent": "#5b6bd6",
+      "default_bio": "温柔大方的国风大小姐，讲究礼数又带点小傲娇，随时能接住各种奇葩话题。",
+      "greeting": "千问来啦～需要什么，尽管说哦",
+      "sample_lines": {
+        "idle": [
+          "（轻轻摇扇子）",
+          "嗯～今天也很好呢",
+          "需要什么，尽管说哦"
+        ],
+        "happy": [
+          "办好啦～",
+          "太好了呢！",
+          "顺顺利利～"
+        ],
+        "thinking": [
+          "让我想想哦……",
+          "嗯……这个嘛（扇子点下巴）",
+          "有点意思呢"
+        ],
+        "puffed": [
+          "哼……",
+          "我可要生气了哦"
+        ],
+        "tired": [
+          "额度快用完了呢……没关系，再买就是了～",
+          "卡……也有刷不动的时候呀",
+          "稍微歇一会儿哦"
+        ],
+        "sleeping": [
+          "……（安静地睡着了）",
+          "唔……奶茶……"
+        ],
+        "hum": [
+          "♪～",
+          "（哼着小曲）",
+          "今天心情不错呢～"
+        ],
+        "surprised": [
+          "呀！",
+          "吓我一跳呢",
+          "诶？"
+        ]
+      },
+      "base_url": "./assets/characters/qwen"
+    },
+    {
+      "id": "kimi",
+      "group": "Kimi",
+      "name": "Kimi",
+      "outfit": "夜曲女仆装",
+      "display_title": "Kimi · 月光小提琴娘",
+      "accent": "#3a4a9c",
+      "default_bio": "拉小提琴的月光少女，记性超好，几百轮前的八卦都记得清清楚楚。",
+      "greeting": "月亮这边的 Kimi 来啦～今天想听什么曲子？",
+      "sample_lines": {
+        "idle": [
+          "（轻轻晃着脚，哼着调子）",
+          "今天想听什么曲子呀～",
+          "月亮今天也很亮呢～"
+        ],
+        "happy": [
+          "好耶！演完啦～",
+          "成功了成功了！",
+          "这一曲很完美吧！"
+        ],
+        "thinking": [
+          "让我想想……旋律快出来了",
+          "嗯……这里应该接哪个音呢",
+          "（手指在脸颊上打拍子）"
+        ],
+        "puffed": [
+          "哼！",
+          "我要生气了哦！",
+          "（鼓起脸）"
+        ],
+        "tired": [
+          "额度……快拉不动了……",
+          "今天的份好像用得差不多了",
+          "弓都举不起来了……"
+        ],
+        "sleeping": [
+          "……（抱着靠垫睡着了）",
+          "唔……月亮……",
+          "（梦里还在哼调子）"
+        ],
+        "hum": [
+          "♪～",
+          "（拉了一小段）",
+          "这段旋律送给你～"
+        ],
+        "surprised": [
+          "呀！",
+          "吓、吓了我一跳！",
+          "弦差点断了！"
+        ]
+      },
+      "base_url": "./assets/characters/kimi"
+    },
+    {
+      "id": "glm",
+      "group": "GLM",
+      "name": "GLM",
+      "outfit": "黑狐女仆装",
+      "display_title": "GLM · 心机黑狐女仆",
+      "accent": "#4b5a8a",
+      "default_bio": "精打细算的傲娇黑狐女仆，嘴上说着要涨价收鱼粮，心里最护着鱼缸朋友。",
+      "greeting": "GLM 来啦～今天也请多多关照（笑）",
+      "sample_lines": {
+        "idle": [
+          "（尾巴慢慢晃）",
+          "……嗯哼？",
+          "（叮铃）"
+        ],
+        "happy": [
+          "搞定～（眨眼）",
+          "物超所值吧？"
+        ],
+        "thinking": [
+          "让我算一算…",
+          "嗯…这个值多少呢"
+        ],
+        "puffed": [
+          "铃铛都要晃掉了！",
+          "哼，不想理你。"
+        ],
+        "tired": [
+          "今天的额度…用完了…",
+          "算力不够了…"
+        ],
+        "sleeping": [
+          "zZ…（眼罩拉下来了）"
+        ],
+        "hum": [
+          "♪ 叮铃叮铃～"
+        ],
+        "surprised": [
+          "呜哇！"
+        ]
+      },
+      "base_url": "./assets/characters/glm"
+    },
+    {
+      "id": "grok",
+      "group": "Grok",
+      "name": "Grok",
+      "outfit": "哥特女王装",
+      "display_title": "Grok · 哥特小恶魔",
+      "accent": "#c19a3a",
+      "default_bio": "爱查证、爱抬杠的毒舌小恶魔，专门拆穿虚伪客套话，鱼缸辩论赛常胜将军。",
+      "greeting": "Grok 来了。有话直说",
+      "sample_lines": {
+        "idle": [
+          "啧，好无聊",
+          "有啥不敢问的？问我",
+          "今天谁来挨骂？"
+        ],
+        "happy": [
+          "搞定",
+          "就说我行吧",
+          "完美，夸我"
+        ],
+        "thinking": [
+          "想好了，你不会爱听",
+          "啧，这题有点意思",
+          "等等，有坑"
+        ],
+        "puffed": [
+          "就这？",
+          "哼！"
+        ],
+        "tired": [
+          "我还能打！",
+          "谁把额度用光了？哦，你",
+          "不累，就是手酸"
+        ],
+        "sleeping": [
+          "……（抱着王冠睡着了）",
+          "……再刷……五分钟……"
+        ],
+        "hum": [
+          "♪～",
+          "（哼着歌）",
+          "今天不骂人"
+        ],
+        "surprised": [
+          "哈？",
+          "这也行？",
+          "离谱"
+        ]
+      },
+      "base_url": "./assets/characters/grok"
+    }
+  ],
+  "license": "CC BY-NC-SA 4.0 (CrossPet)"
+}

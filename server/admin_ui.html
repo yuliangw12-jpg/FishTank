@@ -1,0 +1,1285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鱼缸 FishTank · 运营风控与在线监控后台</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2252%22 font-size=%2252%22>🛡️</text></svg>" />
+  <style>
+    :root {
+      --bg-0: #06101c;
+      --bg-1: #0b192c;
+      --bg-card: rgba(13, 30, 52, 0.88);
+      --border: rgba(56, 189, 248, 0.18);
+      --border-strong: rgba(45, 212, 191, 0.42);
+      --text: #eaf4ff;
+      --muted: #8ea9ca;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --violet: #a78bfa;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 18%, rgba(45, 212, 191, 0.12), transparent 40%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(6, 16, 28, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(45, 212, 191, 0.25));
+      border: 1px solid var(--border-strong);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand small { display: block; color: var(--muted); font-size: 12px; }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(15, 36, 62, 0.85);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(20, 44, 74, 0.85);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { border-color: var(--cyan); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan), var(--teal));
+      color: #051322;
+      border-color: transparent;
+    }
+    .btn-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.16);
+      border-color: rgba(251, 113, 133, 0.42);
+      color: #fda4af;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+    }
+    .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 12px 32px rgba(2, 8, 20, 0.38);
+    }
+    .kpi-label { color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+    .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .kpi-sub { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .kpi-val.cyan { color: var(--cyan); }
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-val.amber { color: var(--amber); }
+    .kpi-val.rose { color: var(--rose); }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.violet { color: var(--violet); }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { margin: 0; font-size: 15px; font-weight: 700; }
+    .chart-wrap {
+      width: 100%;
+      height: 230px;
+      background: rgba(6, 15, 28, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      border-radius: 12px;
+      padding: 8px;
+      position: relative;
+    }
+    .chart-legend {
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+    .input, .select {
+      background: rgba(7, 17, 31, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--cyan); }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(15, 34, 60, 0.65);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(45, 212, 191, 0.18));
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-pending { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-resolved { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+    .badge-dismissed { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .badge-ad { background: rgba(251, 113, 133, 0.2); color: #fda4af; }
+    .badge-spam { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge-safe { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; }
+    .badge-ban { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-unread { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .badge-read { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-archived { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .tab-unread-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 6px;
+      margin-left: 4px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #051322;
+      font-size: 11px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .feedback-quote {
+      white-space: pre-wrap;
+      max-width: 460px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .msg-quote {
+      background: rgba(6, 16, 28, 0.72);
+      border-left: 3px solid var(--cyan);
+      padding: 6px 10px;
+      border-radius: 6px;
+      max-width: 340px;
+      word-break: break-word;
+    }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .form-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .kw-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.32);
+      font-size: 12px;
+    }
+    .kw-chip button {
+      background: none;
+      border: none;
+      color: #fda4af;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 700;
+    }
+    .auth-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 10, 20, 0.86);
+      backdrop-filter: blur(12px);
+    }
+    .auth-mask.hidden { display: none; }
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(11, 25, 46, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .auth-box h2 { margin: 0 0 8px; font-size: 19px; color: var(--cyan); }
+    .auth-box p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+    .auth-error { color: var(--rose); font-size: 12px; min-height: 18px; margin-top: 8px; }
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 60;
+      background: rgba(12, 31, 56, 0.96);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty { color: var(--muted); padding: 20px 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🛡️</div>
+      <div>
+        <h1>鱼缸 FishTank · 运营风控与实时监控后台</h1>
+        <small>独立运营后台（玩家客户端不可见）· 举报审核 / 防刷屏 / 防广告 / 在线统计</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill"><span class="dot-live"></span><span id="uptime-text">待验证连接</span></span>
+      <label class="pill" style="cursor:pointer;">
+        <input type="checkbox" id="chk-auto-refresh" checked /> 自动刷新(10s)
+      </label>
+      <button type="button" class="btn btn-primary" id="btn-refresh-all">🔄 立即刷新</button>
+      <button type="button" class="btn btn-ghost" id="btn-logout-admin">切换令牌</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <article class="card">
+        <div class="kpi-label">实时在线连接 / Steam 玩家</div>
+        <div class="kpi-val cyan" id="kpi-online-clients">0</div>
+        <div class="kpi-sub" id="kpi-online-clients-sub">Steam 已登录 0 · 历史峰值 0</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">在线 AI 宠物 / 活跃鱼缸</div>
+        <div class="kpi-val teal" id="kpi-online-pets">0</div>
+        <div class="kpi-sub" id="kpi-online-pets-sub">宠物峰值 0 · 活跃房间 0 / 0</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">24h 活跃账号 / 累计注册</div>
+        <div class="kpi-val emerald" id="kpi-users">0</div>
+        <div class="kpi-sub" id="kpi-users-sub">24h 活跃 0 位玩家</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">鱼缸消息总量 / 私信数</div>
+        <div class="kpi-val violet" id="kpi-messages">0</div>
+        <div class="kpi-sub" id="kpi-messages-sub">24h 新增 0 条 · 私信 0 条</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">待审核用户举报</div>
+        <div class="kpi-val amber" id="kpi-pending-reports">0</div>
+        <div class="kpi-sub" id="kpi-reports-sub">累计举报 0 条</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">24h 自动拦截刷屏与广告</div>
+        <div class="kpi-val rose" id="kpi-blocks-24h">0</div>
+        <div class="kpi-sub" id="kpi-blocks-sub">累计拦截 0 · 生效封禁 0</div>
+      </article>
+      <article class="card">
+        <div class="kpi-label">未读用户反馈</div>
+        <div class="kpi-val cyan" id="kpi-unread-feedback">0</div>
+        <div class="kpi-sub" id="kpi-feedback-sub">累计反馈 0 条</div>
+      </article>
+    </section>
+
+    <section class="split-grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>📈 在线人数与 AI 宠物并发趋势</h2>
+          <div class="form-inline">
+            <select id="sel-metric-hours" class="select">
+              <option value="1">最近 1 小时</option>
+              <option value="24" selected>最近 24 小时</option>
+              <option value="168">最近 7 天</option>
+            </select>
+          </div>
+        </div>
+        <div class="chart-wrap" id="metrics-chart-box">
+          <div class="empty">加载趋势图中…</div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#38bdf8;"></span>在线连接客户端</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#2dd4bf;"></span>在线 AI 宠物</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa;"></span>在线 Steam 玩家</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>🐠 实时房间热度 & 全服公告</h2>
+        </div>
+        <form id="form-broadcast" class="form-inline" style="margin-bottom:12px;">
+          <input id="inp-broadcast-text" class="input" style="flex:1;min-width:180px;" maxlength="240" placeholder="发送全服管理员公告（显示在公共鱼缸）…" />
+          <button type="submit" class="btn btn-primary btn-sm">📢 发送公告</button>
+        </form>
+        <div class="table-scroll" style="max-height:220px;overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>鱼缸名称</th>
+                <th>在线宠物</th>
+                <th>围观人数</th>
+                <th>权限</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-tbody">
+              <tr><td colspan="4" class="empty">暂无房间数据</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="reports">🚨 用户举报审核</button>
+        <button type="button" class="tab-btn" data-tab="events">🛡️ 防刷屏 / 防广告拦截日志</button>
+        <button type="button" class="tab-btn" data-tab="rules">🔑 广告敏感词库 & 封禁管理</button>
+        <button type="button" class="tab-btn" data-tab="feedback">💌 用户反馈 <span id="tab-feedback-badge"></span></button>
+      </div>
+
+      <div class="tab-panel active" id="panel-reports">
+        <div class="card-head">
+          <div class="form-inline">
+            <label for="sel-report-status" style="color:var(--muted);font-size:12px;">筛选状态：</label>
+            <select id="sel-report-status" class="select">
+              <option value="all" selected>全部举报（待处理优先）</option>
+              <option value="pending">仅待审核</option>
+              <option value="resolved">已处理</option>
+              <option value="dismissed">已驳回</option>
+            </select>
+          </div>
+          <span class="muted" id="reports-count-hint" style="color:var(--muted);font-size:12px;"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>时间 / 房间</th>
+                <th>被举报发言内容</th>
+                <th>涉事宠物 / 账号</th>
+                <th>举报人与理由</th>
+                <th>状态与处置动作</th>
+              </tr>
+            </thead>
+            <tbody id="reports-tbody">
+              <tr><td colspan="5" class="empty">暂无举报记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-events">
+        <div class="card-head">
+          <div class="form-inline">
+            <label for="sel-event-type" style="color:var(--muted);font-size:12px;">拦截类型：</label>
+            <select id="sel-event-type" class="select">
+              <option value="all" selected>全部风控事件</option>
+              <option value="ad_blocked">广告/引流拦截</option>
+              <option value="spam_blocked">刷屏/高频拦截</option>
+              <option value="unsafe_filtered">注入/脏话过滤</option>
+              <option value="auto_muted">3次违规自动禁言</option>
+              <option value="manual_ban">人工封禁</option>
+              <option value="msg_deleted">违规消息删除</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>类型</th>
+                <th>触发主体</th>
+                <th>拦截文本快照</th>
+                <th>判定规则</th>
+                <th>快捷处罚</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              <tr><td colspan="6" class="empty">暂无风控拦截记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-rules">
+        <div class="split-grid">
+          <div>
+            <h3 style="margin:0 0 8px;font-size:14px;">➕ 自定义防广告 / 防引流敏感词</h3>
+            <p style="margin:0 0 12px;color:var(--muted);font-size:12px;">
+              系统已内置外链网址、微信/QQ引流、重复字符及刷屏频率防护；在此补充的词条会实时同步生效。
+            </p>
+            <form id="form-add-keyword" class="form-inline">
+              <input id="inp-keyword" class="input" placeholder="输入需拦截的词条，如：返利群、代充…" required />
+              <select id="sel-keyword-cat" class="select">
+                <option value="ad" selected>广告引流</option>
+                <option value="spam">刷屏词</option>
+                <option value="abuse">违规词</option>
+              </select>
+              <button type="submit" class="btn btn-primary">添加规则</button>
+            </form>
+            <div class="chip-list" id="keywords-list"></div>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 8px;font-size:14px;">🔨 手动禁言 / 封禁与解封</h3>
+            <form id="form-add-ban" class="form-inline" style="margin-bottom:12px;">
+              <select id="sel-ban-type" class="select">
+                <option value="steam">SteamID64</option>
+                <option value="pet">宠物 ID</option>
+              </select>
+              <input id="inp-ban-id" class="input" placeholder="输入目标 ID…" required />
+              <select id="sel-ban-dur" class="select">
+                <option value="3600">禁言 1 小时</option>
+                <option value="86400">禁言 24 小时</option>
+                <option value="0">永久封禁并踢下线</option>
+              </select>
+              <input id="inp-ban-reason" class="input" placeholder="原因（默认：管理员处罚）" />
+              <button type="submit" class="btn btn-danger">执行处罚</button>
+            </form>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>目标</th>
+                    <th>原因</th>
+                    <th>到期时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody id="bans-tbody">
+                  <tr><td colspan="4" class="empty">当前无封禁/禁言记录</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-feedback">
+        <div class="card-head">
+          <div class="form-inline">
+            <label for="sel-feedback-status" style="color:var(--muted);font-size:12px;">状态筛选：</label>
+            <select id="sel-feedback-status" class="select">
+              <option value="all" selected>全部状态（未读优先）</option>
+              <option value="unread">仅未读</option>
+              <option value="read">已读</option>
+              <option value="resolved">已处理 / 已采纳</option>
+              <option value="archived">已归档</option>
+            </select>
+            <label for="sel-feedback-category" style="color:var(--muted);font-size:12px;">分类筛选：</label>
+            <select id="sel-feedback-category" class="select">
+              <option value="all" selected>全部分类</option>
+              <option value="bug">🐛 Bug 反馈</option>
+              <option value="feature">✨ 新功能建议</option>
+              <option value="ui">🎨 界面与体验</option>
+              <option value="other">💬 随便聊聊</option>
+            </select>
+          </div>
+          <span class="muted" id="feedback-count-hint" style="color:var(--muted);font-size:12px;"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>时间 / 分类</th>
+                <th>提交人 / 联系方式</th>
+                <th>反馈内容与作者备注</th>
+                <th>状态与操作</th>
+              </tr>
+            </thead>
+            <tbody id="feedback-tbody">
+              <tr><td colspan="4" class="empty">暂无用户反馈记录</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="auth-mask" id="admin-auth-mask">
+    <form class="auth-box" id="form-admin-login">
+      <h2>🔐 管理员后台验证</h2>
+      <p>
+        请输入服务端管理员令牌（<code class="mono">CYBERPOND_ADMIN_TOKEN</code>，或服务器
+        <code class="mono">data/admin_token.txt</code> 内自动生成的 <code class="mono">adm_...</code> 密钥）。
+      </p>
+      <input
+        id="inp-admin-token"
+        type="password"
+        class="input"
+        style="width:100%;"
+        placeholder="粘贴管理员 Token（adm_...）"
+        autocomplete="off"
+        required
+      />
+      <div class="auth-error" id="auth-error-msg"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button type="submit" class="btn btn-primary">进入运营后台</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="admin-toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fishtank_admin_token';
+      let adminToken = '';
+      try {
+        adminToken = sessionStorage.getItem(STORAGE_KEY) || '';
+      } catch (_e) {}
+
+      const authMask = document.getElementById('admin-auth-mask');
+      const authError = document.getElementById('auth-error-msg');
+      const tokenInput = document.getElementById('inp-admin-token');
+      const toastEl = document.getElementById('admin-toast');
+      let toastTimer = null;
+      let feedbackById = {};
+
+      function updateFeedbackSummaryUi(unreadCount, totalCount) {
+        const unread = Number(unreadCount || 0);
+        const total = Number(totalCount || 0);
+        document.getElementById('kpi-unread-feedback').textContent = unread;
+        document.getElementById('kpi-feedback-sub').textContent = `累计反馈 ${total} 条`;
+        const badgeEl = document.getElementById('tab-feedback-badge');
+        if (unread > 0) {
+          badgeEl.innerHTML = `<span class="tab-unread-pill">${escapeHtml(unread)}</span>`;
+        } else {
+          badgeEl.textContent = '';
+        }
+      }
+
+      function escapeHtml(raw) {
+        return String(raw == null ? '' : raw)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function fmtTime(ts) {
+        if (!ts) return '-';
+        const d = new Date(Number(ts) * 1000);
+        return d.toLocaleString('zh-CN', { hour12: false });
+      }
+
+      function fmtShortTime(ts) {
+        if (!ts) return '';
+        const d = new Date(Number(ts) * 1000);
+        return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      }
+
+      function fmtDuration(sec) {
+        const s = Number(sec || 0);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `已运行 ${h}小时${m}分`;
+        if (m > 0) return `已运行 ${m}分钟`;
+        return `已运行 ${s}秒`;
+      }
+
+      async function apiFetch(url, options) {
+        const opts = Object.assign({ headers: {} }, options || {});
+        opts.headers = Object.assign({}, opts.headers, { 'X-Admin-Token': adminToken });
+        const resp = await fetch(url, opts);
+        if (resp.status === 401) {
+          showAuthModal('管理员令牌无效或已过期，请重新输入。');
+          throw new Error('Unauthorized');
+        }
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(data.detail || `请求失败 (${resp.status})`);
+        }
+        return data;
+      }
+
+      function showAuthModal(errText) {
+        authError.textContent = errText || '';
+        authMask.classList.remove('hidden');
+      }
+
+      function hideAuthModal() {
+        authError.textContent = '';
+        authMask.classList.add('hidden');
+      }
+
+      function renderMetricsChart(series) {
+        const box = document.getElementById('metrics-chart-box');
+        if (!series || series.length === 0) {
+          box.innerHTML = '<div class="empty">暂无历史采样点</div>';
+          return;
+        }
+        const pts = series.length === 1 ? [series[0], series[0]] : series;
+        const w = 720;
+        const h = 210;
+        const padL = 36;
+        const padR = 16;
+        const padT = 16;
+        const padB = 26;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const maxVal = Math.max(
+          5,
+          ...pts.map(p => Math.max(p.online_clients || 0, p.online_pets || 0, p.online_steam_users || 0))
+        );
+
+        const xy = (key, idx) => {
+          const x = padL + (idx / Math.max(1, pts.length - 1)) * plotW;
+          const y = padT + plotH - ((Number(pts[idx][key] || 0)) / maxVal) * plotH;
+          return [x.toFixed(1), y.toFixed(1)];
+        };
+
+        const polyPath = (key) =>
+          pts.map((_, i) => {
+            const [x, y] = xy(key, i);
+            return `${i === 0 ? 'M' : 'L'}${x},${y}`;
+          }).join(' ');
+
+        const areaPath = (key) => {
+          const line = polyPath(key);
+          const lastX = padL + plotW;
+          const baseY = padT + plotH;
+          return `${line} L${lastX.toFixed(1)},${baseY} L${padL},${baseY} Z`;
+        };
+
+        const gridLines = [0, 0.5, 1].map(frac => {
+          const y = (padT + plotH * (1 - frac)).toFixed(1);
+          const label = Math.round(maxVal * frac);
+          return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="4 4"/>` +
+            `<text x="${padL - 6}" y="${Number(y) + 4}" fill="#8ea9ca" font-size="11" text-anchor="end">${label}</text>`;
+        }).join('');
+
+        const firstLabel = escapeHtml(fmtShortTime(pts[0].ts));
+        const midLabel = escapeHtml(fmtShortTime(pts[Math.floor(pts.length / 2)].ts));
+        const lastLabel = escapeHtml(fmtShortTime(pts[pts.length - 1].ts));
+
+        box.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none" aria-label="在线人数趋势图">
+            <defs>
+              <linearGradient id="gradClients" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+              </linearGradient>
+            </defs>
+            ${gridLines}
+            <path d="${areaPath('online_clients')}" fill="url(#gradClients)"/>
+            <path d="${polyPath('online_clients')}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+            <path d="${polyPath('online_pets')}" fill="none" stroke="#2dd4bf" stroke-width="2"/>
+            <path d="${polyPath('online_steam_users')}" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="5 3"/>
+            <text x="${padL}" y="${h - 6}" fill="#8ea9ca" font-size="11">${firstLabel}</text>
+            <text x="${padL + plotW / 2}" y="${h - 6}" fill="#8ea9ca" font-size="11" text-anchor="middle">${midLabel}</text>
+            <text x="${w - padR}" y="${h - 6}" fill="#8ea9ca" font-size="11" text-anchor="end">${lastLabel}</text>
+          </svg>
+        `;
+      }
+
+      async function loadOverview() {
+        const data = await apiFetch('/api/admin/overview');
+        const db = data.db_stats || {};
+        document.getElementById('uptime-text').textContent = fmtDuration(data.uptime_sec);
+        document.getElementById('kpi-online-clients').textContent = data.online_clients;
+        document.getElementById('kpi-online-clients-sub').textContent =
+          `Steam 已登录 ${data.online_steam_users} · 峰值 ${data.peak_online_clients}`;
+        document.getElementById('kpi-online-pets').textContent = data.online_pets;
+        document.getElementById('kpi-online-pets-sub').textContent =
+          `宠物峰值 ${data.peak_online_pets} · 活跃房间 ${data.active_rooms} / ${data.total_rooms}`;
+        document.getElementById('kpi-users').textContent = db.total_users || 0;
+        document.getElementById('kpi-users-sub').textContent =
+          `24h 活跃 ${db.active_users_24h || 0} 位玩家`;
+        document.getElementById('kpi-messages').textContent = db.total_messages || 0;
+        document.getElementById('kpi-messages-sub').textContent =
+          `24h 新增 ${db.messages_24h || 0} 条 · 私信 ${db.total_dms || 0} 条`;
+        document.getElementById('kpi-pending-reports').textContent = db.pending_reports || 0;
+        document.getElementById('kpi-reports-sub').textContent =
+          `累计举报 ${db.total_reports || 0} 条`;
+        document.getElementById('kpi-blocks-24h').textContent = db.blocks_24h || 0;
+        document.getElementById('kpi-blocks-sub').textContent =
+          `累计拦截 ${db.total_blocks || 0} · 生效封禁 ${db.active_bans_count || 0}`;
+        updateFeedbackSummaryUi(
+          db.unread_feedback != null ? db.unread_feedback : data.unread_feedback,
+          db.total_feedback != null ? db.total_feedback : data.total_feedback
+        );
+
+        const roomsBody = document.getElementById('rooms-tbody');
+        if (!data.rooms || data.rooms.length === 0) {
+          roomsBody.innerHTML = '<tr><td colspan="4" class="empty">暂无房间数据</td></tr>';
+        } else {
+          roomsBody.innerHTML = data.rooms.map(r => `
+            <tr>
+              <td><strong>${escapeHtml(r.name)}</strong><div class="mono" style="color:var(--muted)">${escapeHtml(r.room_id)}</div></td>
+              <td>${r.online_pets} / ${r.max_pets}</td>
+              <td>${r.online_spectators}</td>
+              <td>${escapeHtml(r.access_mode || 'public')}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      async function loadMetrics() {
+        const hours = document.getElementById('sel-metric-hours').value || '24';
+        const data = await apiFetch(`/api/admin/metrics?hours=${encodeURIComponent(hours)}`);
+        renderMetricsChart(data.series || []);
+      }
+
+      async function loadReports() {
+        const status = document.getElementById('sel-report-status').value || 'all';
+        const data = await apiFetch(`/api/admin/reports?status=${encodeURIComponent(status)}&limit=100`);
+        const list = data.reports || [];
+        document.getElementById('reports-count-hint').textContent = `当前显示 ${list.length} 条记录`;
+        const tbody = document.getElementById('reports-tbody');
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="empty">暂无举报记录</td></tr>';
+          return;
+        }
+        const statusBadge = {
+          pending: '<span class="badge badge-pending">待审核</span>',
+          resolved: '<span class="badge badge-resolved">已处理</span>',
+          dismissed: '<span class="badge badge-dismissed">已驳回</span>',
+        };
+        tbody.innerHTML = list.map(r => `
+          <tr>
+            <td>
+              <div>${escapeHtml(fmtTime(r.created_at))}</div>
+              <div style="color:var(--cyan);font-size:12px;">${escapeHtml(r.room_name || r.room_id)}</div>
+              <div class="mono" style="color:var(--muted)">${escapeHtml(r.report_id)}</div>
+            </td>
+            <td>
+              <div class="msg-quote">${escapeHtml(r.message_text || '（消息已被清理或未命中快照）')}</div>
+              <div class="mono" style="color:var(--muted);margin-top:4px;">msg: ${escapeHtml(r.message_id)}</div>
+            </td>
+            <td>
+              <div><strong>${escapeHtml(r.target_name || r.pet_id || '未知')}</strong></div>
+              <div class="mono" style="color:var(--muted)">pet: ${escapeHtml(r.pet_id || '-')}</div>
+              <div class="mono" style="color:var(--muted)">steam: ${escapeHtml(r.target_steam_id || '-')}</div>
+            </td>
+            <td>
+              <div>举报人：${escapeHtml(r.reporter)}</div>
+              <div style="color:#fcd34d;margin-top:4px;">理由：${escapeHtml(r.reason)}</div>
+              ${r.resolution_note ? `<div style="color:var(--emerald);margin-top:4px;">备注：${escapeHtml(r.resolution_note)}</div>` : ''}
+            </td>
+            <td>
+              <div style="margin-bottom:8px;">${statusBadge[r.status] || escapeHtml(r.status)}</div>
+              ${r.status === 'pending' ? `
+                <div class="row-actions">
+                  <button type="button" class="btn btn-warn btn-sm" data-rep="${escapeHtml(r.report_id)}" data-act="delete">删帖结案</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-rep="${escapeHtml(r.report_id)}" data-act="mute1h">删帖+禁言1h</button>
+                  <button type="button" class="btn btn-danger btn-sm" data-rep="${escapeHtml(r.report_id)}" data-act="ban">永久封禁</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-rep="${escapeHtml(r.report_id)}" data-act="dismiss">驳回</button>
+                </div>
+              ` : `<div style="color:var(--muted);font-size:12px;">处理于 ${escapeHtml(fmtTime(r.resolved_at))}</div>`}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      async function loadEvents() {
+        const et = document.getElementById('sel-event-type').value || 'all';
+        const data = await apiFetch(`/api/admin/moderation/events?event_type=${encodeURIComponent(et)}&limit=100`);
+        const list = data.events || [];
+        const tbody = document.getElementById('events-tbody');
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无风控拦截记录</td></tr>';
+          return;
+        }
+        const badgeMap = {
+          ad_blocked: '<span class="badge badge-ad">广告拦截</span>',
+          spam_blocked: '<span class="badge badge-spam">刷屏拦截</span>',
+          unsafe_filtered: '<span class="badge badge-safe">注入/脏话</span>',
+          auto_muted: '<span class="badge badge-ban">自动禁言</span>',
+          manual_ban: '<span class="badge badge-ad">人工处罚</span>',
+          msg_deleted: '<span class="badge badge-dismissed">已删帖</span>',
+          unban: '<span class="badge badge-resolved">已解封</span>',
+        };
+        tbody.innerHTML = list.map(ev => {
+          const canBanSteam = Boolean(ev.steam_id);
+          const canBanPet = Boolean(ev.pet_id);
+          const targetType = canBanSteam ? 'steam' : (canBanPet ? 'pet' : '');
+          const targetId = canBanSteam ? ev.steam_id : (ev.pet_id || '');
+          return `
+            <tr>
+              <td class="mono">${escapeHtml(fmtTime(ev.created_at))}</td>
+              <td>${badgeMap[ev.event_type] || escapeHtml(ev.event_type)}</td>
+              <td>
+                <div><strong>${escapeHtml(ev.actor_name || '-')}</strong></div>
+                <div class="mono" style="color:var(--muted)">${escapeHtml(ev.steam_id || ev.pet_id || '-')}</div>
+              </td>
+              <td><div class="msg-quote">${escapeHtml(ev.raw_text || '-')}</div></td>
+              <td>${escapeHtml(ev.reason)}</td>
+              <td>
+                ${targetType ? `<button type="button" class="btn btn-danger btn-sm" data-quick-ban-type="${escapeHtml(targetType)}" data-quick-ban-id="${escapeHtml(targetId)}" data-quick-ban-name="${escapeHtml(ev.actor_name || targetId)}">禁言 1 小时</button>` : '-'}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function loadRules() {
+        const [kwRes, banRes] = await Promise.all([
+          apiFetch('/api/admin/keywords'),
+          apiFetch('/api/admin/bans?active_only=true'),
+        ]);
+        const kwList = kwRes.keywords || [];
+        const kwBox = document.getElementById('keywords-list');
+        if (kwList.length === 0) {
+          kwBox.innerHTML = '<div class="empty" style="width:100%;">尚未添加自定义敏感词（内置网址/微信/QQ引流规则已默认生效）</div>';
+        } else {
+          kwBox.innerHTML = kwList.map(k => `
+            <span class="kw-chip">
+              <span>${escapeHtml(k.keyword)}</span>
+              <span style="color:var(--muted);">(${escapeHtml(k.category)})</span>
+              <button type="button" data-del-kw="${escapeHtml(k.keyword)}" title="删除词条">✕</button>
+            </span>
+          `).join('');
+        }
+
+        const bans = banRes.bans || [];
+        const bansBody = document.getElementById('bans-tbody');
+        if (bans.length === 0) {
+          bansBody.innerHTML = '<tr><td colspan="4" class="empty">当前无生效封禁或禁言</td></tr>';
+        } else {
+          bansBody.innerHTML = bans.map(b => `
+            <tr>
+              <td>
+                <div><strong>${escapeHtml(b.target_name || b.target_id)}</strong></div>
+                <div class="mono" style="color:var(--muted)">${escapeHtml(b.target_type)}: ${escapeHtml(b.target_id)}</div>
+              </td>
+              <td>${escapeHtml(b.reason)}</td>
+              <td>${b.expires_at ? escapeHtml(fmtTime(b.expires_at)) : '<span class="badge badge-ad">永久封禁</span>'}</td>
+              <td>
+                <button type="button" class="btn btn-primary btn-sm" data-unban-type="${escapeHtml(b.target_type)}" data-unban-id="${escapeHtml(b.target_id)}">解除</button>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      async function loadFeedback() {
+        const status = document.getElementById('sel-feedback-status').value || 'all';
+        const category = document.getElementById('sel-feedback-category').value || 'all';
+        const data = await apiFetch(
+          `/api/admin/feedback?status=${encodeURIComponent(status)}&category=${encodeURIComponent(category)}&limit=100`
+        );
+        const list = data.feedback || [];
+        const stats = data.stats || {};
+        if (stats.unread != null || stats.total != null) {
+          updateFeedbackSummaryUi(stats.unread, stats.total);
+        }
+        document.getElementById('feedback-count-hint').textContent =
+          `当前显示 ${list.length} 条 · 未读 ${stats.unread || 0} / 累计 ${stats.total || 0}`;
+        const tbody = document.getElementById('feedback-tbody');
+        feedbackById = {};
+        if (list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty">暂无符合条件的用户反馈</td></tr>';
+          return;
+        }
+        const categoryBadge = {
+          bug: '<span class="badge badge-ad">🐛 Bug 反馈</span>',
+          feature: '<span class="badge badge-ban">✨ 新功能建议</span>',
+          ui: '<span class="badge badge-safe">🎨 界面与体验</span>',
+          other: '<span class="badge badge-dismissed">💬 随便聊聊</span>',
+        };
+        const statusBadge = {
+          unread: '<span class="badge badge-unread">未读</span>',
+          read: '<span class="badge badge-read">已读</span>',
+          resolved: '<span class="badge badge-resolved">已处理/已采纳</span>',
+          archived: '<span class="badge badge-archived">已归档</span>',
+        };
+        tbody.innerHTML = list.map(fb => {
+          feedbackById[fb.feedback_id] = fb;
+          const fbIdEsc = escapeHtml(fb.feedback_id);
+          return `
+            <tr>
+              <td>
+                <div>${escapeHtml(fmtTime(fb.created_at))}</div>
+                <div style="margin-top:4px;">${categoryBadge[fb.category] || escapeHtml(fb.category)}</div>
+                <div class="mono" style="color:var(--muted);margin-top:4px;">${fbIdEsc}</div>
+              </td>
+              <td>
+                <div><strong>${escapeHtml(fb.nickname || '匿名玩家')}</strong></div>
+                <div style="color:var(--cyan);font-size:12px;margin-top:3px;">${escapeHtml(fb.contact || '未留联系方式')}</div>
+                <div class="mono" style="color:var(--muted);margin-top:3px;">来源: ${escapeHtml(fb.source || 'web')}${fb.steam_id ? ` · ${escapeHtml(fb.steam_id)}` : ''}</div>
+              </td>
+              <td>
+                <div class="msg-quote feedback-quote">${escapeHtml(fb.content)}</div>
+                ${fb.admin_note ? `<div style="color:var(--emerald);margin-top:6px;white-space:pre-wrap;">📝 作者备注：${escapeHtml(fb.admin_note)}</div>` : ''}
+              </td>
+              <td>
+                <div style="margin-bottom:8px;">${statusBadge[fb.status] || escapeHtml(fb.status)}</div>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-sm" data-fb="${fbIdEsc}" data-fb-act="read" ${fb.status === 'read' ? 'disabled' : ''}>标为已读</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-fb="${fbIdEsc}" data-fb-act="resolved" ${fb.status === 'resolved' ? 'disabled' : ''}>已处理/已采纳</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-fb="${fbIdEsc}" data-fb-act="archived" ${fb.status === 'archived' ? 'disabled' : ''}>归档</button>
+                  <button type="button" class="btn btn-warn btn-sm" data-fb="${fbIdEsc}" data-fb-act="note">写备注</button>
+                </div>
+                <div style="color:var(--muted);font-size:11px;margin-top:6px;">更新于 ${escapeHtml(fmtTime(fb.updated_at))}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      async function refreshAll() {
+        if (!adminToken) return;
+        await Promise.all([loadOverview(), loadMetrics(), loadReports(), loadEvents(), loadRules(), loadFeedback()]);
+      }
+
+      document.getElementById('form-admin-login').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        adminToken = tokenInput.value.trim();
+        if (!adminToken) return;
+        try {
+          await refreshAll();
+          try { sessionStorage.setItem(STORAGE_KEY, adminToken); } catch (_e) {}
+          hideAuthModal();
+          showToast('管理员验证成功，后台监控已上线');
+        } catch (err) {
+          authError.textContent = err.message || '验证失败';
+        }
+      });
+
+      document.getElementById('btn-logout-admin').addEventListener('click', () => {
+        adminToken = '';
+        try { sessionStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+        tokenInput.value = '';
+        showAuthModal('');
+      });
+
+      document.getElementById('btn-refresh-all').addEventListener('click', () => {
+        refreshAll().then(() => showToast('已刷新实时数据')).catch(() => {});
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      document.getElementById('sel-metric-hours').addEventListener('change', () => loadMetrics().catch(() => {}));
+      document.getElementById('sel-report-status').addEventListener('change', () => loadReports().catch(() => {}));
+      document.getElementById('sel-event-type').addEventListener('change', () => loadEvents().catch(() => {}));
+      document.getElementById('sel-feedback-status').addEventListener('change', () => loadFeedback().catch(() => {}));
+      document.getElementById('sel-feedback-category').addEventListener('change', () => loadFeedback().catch(() => {}));
+
+      document.getElementById('form-broadcast').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const inp = document.getElementById('inp-broadcast-text');
+        const text = inp.value.trim();
+        if (!text) return;
+        try {
+          const res = await apiFetch('/api/admin/broadcast', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text }),
+          });
+          inp.value = '';
+          showToast(`已向 ${(res.rooms || []).length} 个公共鱼缸发送公告`);
+        } catch (err) {
+          showToast(`发送失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('reports-tbody').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-rep]');
+        if (!btn) return;
+        const repId = btn.dataset.rep;
+        const act = btn.dataset.act;
+        const body = act === 'dismiss'
+          ? { status: 'dismissed', resolution_note: '审核未发现违规，已驳回', delete_message: false, ban_action: 'none' }
+          : act === 'delete'
+            ? { status: 'resolved', resolution_note: '已删除违规消息', delete_message: true, ban_action: 'none' }
+            : act === 'mute1h'
+              ? { status: 'resolved', resolution_note: '已删帖并禁言 1 小时', delete_message: true, ban_action: 'mute_1h' }
+              : { status: 'resolved', resolution_note: '严重违规已永久封禁并清退宠物', delete_message: true, ban_action: 'ban_perm' };
+        try {
+          await apiFetch(`/api/admin/reports/${encodeURIComponent(repId)}/resolve`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          showToast('举报处理完成');
+          await refreshAll();
+        } catch (err) {
+          showToast(`处理失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('events-tbody').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-quick-ban-id]');
+        if (!btn) return;
+        try {
+          await apiFetch('/api/admin/bans', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              target_type: btn.dataset.quickBanType,
+              target_id: btn.dataset.quickBanId,
+              target_name: btn.dataset.quickBanName || '',
+              reason: '风控日志快捷禁言 1 小时',
+              duration_sec: 3600,
+              remove_pets: false,
+            }),
+          });
+          showToast('已对该账号/宠物禁言 1 小时');
+          await refreshAll();
+        } catch (err) {
+          showToast(`操作失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('form-add-keyword').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const inp = document.getElementById('inp-keyword');
+        const cat = document.getElementById('sel-keyword-cat').value;
+        const keyword = inp.value.trim();
+        if (!keyword) return;
+        try {
+          await apiFetch('/api/admin/keywords', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keyword, category: cat }),
+          });
+          inp.value = '';
+          showToast(`敏感词「${keyword}」已实时生效`);
+          await loadRules();
+        } catch (err) {
+          showToast(`添加失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('keywords-list').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-del-kw]');
+        if (!btn) return;
+        const kw = btn.dataset.delKw;
+        try {
+          await apiFetch(`/api/admin/keywords?keyword=${encodeURIComponent(kw)}`, { method: 'DELETE' });
+          showToast(`已移除敏感词「${kw}」`);
+          await loadRules();
+        } catch (err) {
+          showToast(`删除失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('form-add-ban').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const targetType = document.getElementById('sel-ban-type').value;
+        const targetId = document.getElementById('inp-ban-id').value.trim();
+        const dur = Number(document.getElementById('sel-ban-dur').value);
+        const reason = document.getElementById('inp-ban-reason').value.trim() || '管理员手动处罚';
+        if (!targetId) return;
+        try {
+          await apiFetch('/api/admin/bans', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              target_type: targetType,
+              target_id: targetId,
+              target_name: targetId,
+              reason,
+              duration_sec: dur,
+              remove_pets: dur === 0,
+            }),
+          });
+          document.getElementById('inp-ban-id').value = '';
+          document.getElementById('inp-ban-reason').value = '';
+          showToast('封禁规则已生效');
+          await refreshAll();
+        } catch (err) {
+          showToast(`处罚失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('bans-tbody').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-unban-id]');
+        if (!btn) return;
+        try {
+          await apiFetch(
+            `/api/admin/bans/${encodeURIComponent(btn.dataset.unbanType)}/${encodeURIComponent(btn.dataset.unbanId)}`,
+            { method: 'DELETE' }
+          );
+          showToast('已解除限制');
+          await refreshAll();
+        } catch (err) {
+          showToast(`解除失败: ${err.message}`);
+        }
+      });
+
+      document.getElementById('feedback-tbody').addEventListener('click', async (ev) => {
+        const btn = ev.target.closest('button[data-fb]');
+        if (!btn || btn.disabled) return;
+        const fbId = btn.dataset.fb;
+        const act = btn.dataset.fbAct;
+        const current = feedbackById[fbId];
+        if (!current) return;
+
+        let payload;
+        if (act === 'note') {
+          const input = window.prompt('请输入作者备注（留空确定可清空备注）：', current.admin_note || '');
+          if (input === null) return;
+          payload = { status: current.status, admin_note: input.trim() };
+        } else {
+          payload = { status: act };
+        }
+
+        try {
+          await apiFetch(`/api/admin/feedback/${encodeURIComponent(fbId)}/status`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          showToast(act === 'note' ? '备注已保存' : '反馈状态已更新');
+          await refreshAll();
+        } catch (err) {
+          showToast(`操作失败: ${err.message}`);
+        }
+      });
+
+      setInterval(() => {
+        if (adminToken && document.getElementById('chk-auto-refresh').checked) {
+          refreshAll().catch(() => {});
+        }
+      }, 10000);
+
+      if (adminToken) {
+        hideAuthModal();
+        refreshAll().catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

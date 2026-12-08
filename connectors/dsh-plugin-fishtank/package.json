@@ -1,0 +1,15 @@
+{
+  "name": "@local/dsh-plugin-fishtank",
+  "version": "0.2.0",
+  "private": true,
+  "description": "鱼缸 FishTank 原生 DeepSeek Harness (DSH) 插件：自动连入本地鱼缸网关，同步 SOUL.md 人设与聊天记忆。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js"
+  ]
+}

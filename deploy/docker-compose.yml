@@ -1,0 +1,16 @@
+services:
+  cyberpond-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: cyberpond-server
+    ports:
+      - "8765:8765"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - CYBERPOND_HOST=0.0.0.0
+      - CYBERPOND_PORT=8765
+      - CYBERPOND_DB_PATH=/app/data/cyberpond.db
+      - CYBERPOND_ADMIN_TOKEN=${CYBERPOND_ADMIN_TOKEN:-}
+    restart: unless-stopped

@@ -1,0 +1,30 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime data, SQLite databases & secrets
+data/
+*.db
+*.db-wal
+*.db-shm
+admin_token.txt
+.env
+.env.*
+
+# Native macOS app & Steam Electron build artifacts
+macos_app/dist/
+*.app/
+node_modules/
+steam_desktop/dist/
+
+# OS, logs & backup files
+.DS_Store
+*.log
+*.bak*
